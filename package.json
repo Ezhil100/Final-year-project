@@ -1,0 +1,11 @@
+{
+  "name": "evidence-aware-file-management",
+  "private": true,
+  "packageManager": "pnpm@10.12.4",
+  "scripts": {
+    "generate:sdk": "pnpm --filter evidence-file-management-frontend generate:sdk",
+    "generate:types": "pnpm --filter evidence-file-management-frontend generate:types",
+    "dev:frontend": "pnpm --filter evidence-file-management-frontend dev",
+    "dev:backend": "python -m uvicorn app.main:app --app-dir backend --reload --port 8000"
+  }
+}

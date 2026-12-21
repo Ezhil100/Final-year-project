@@ -1,0 +1,30 @@
+# dependencies / build output
+node_modules/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+coverage/
+htmlcov/
+
+# environment / secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# local data (uploads, extracted text, vector indexes)
+data/uploads/
+data/indexes/
+data/extracted/
+*.faiss
+*.pkl
+*.log
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
