@@ -17,6 +17,7 @@ htmlcov/
 
 # local data (uploads, extracted text, vector indexes)
 data/uploads/
+backend/data/
 data/indexes/
 data/extracted/
 *.faiss
