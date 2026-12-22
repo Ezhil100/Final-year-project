@@ -1,2 +1,1 @@
-// Dashboard feature entry point — containers/components/hooks/services added per feature.
-export {};
+export { DashboardContainer } from "@/features/dashboard/containers/DashboardContainer";

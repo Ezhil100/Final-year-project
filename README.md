@@ -12,9 +12,10 @@ citations, retrieving more, or abstaining (Kev decision controller).
 > decomposition, per-requirement evidence coverage with a Kev/heuristic
 > ANSWER–RETRIEVE MORE–ABSTAIN controller, adaptive retrieval loop, LLM
 > (Ollama) or extractive answers with citations, full query traceability
-> logs, and a minimal web UI. Remaining: conflict detection, evaluation
-> dataset/metrics/ablations, the full UI panels (dashboard/evidence/
-> decision/research), and final documentation.
+> logs (including detected evidence conflicts), and the full web UI
+> (dashboard, files with folders/search/preview, AI assistant with evidence/
+> decision/conflict panels, research page). Remaining: evaluation
+> dataset/metrics/ablations (Step 7) and final documentation (Step 8).
 
 ## Base setup contents
 

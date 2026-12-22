@@ -1,13 +1,18 @@
 """Transformers for the document QA feature: domain results -> DTOs."""
 
+from app.database.models.query import QueryRecord
 from app.dto.documents import (
     AskResponse,
     CitationResponse,
+    ConflictClaimResponse,
+    ConflictResponse,
     DocumentListResponse,
     DocumentPreviewResponse,
     DocumentResponse,
     FolderListResponse,
     FolderResponse,
+    QueryListResponse,
+    QueryRecordResponse,
     RequirementResponse,
 )
 from app.services.document_service import DocumentPreview, DocumentSummary
@@ -99,4 +104,45 @@ def to_ask_response(result: QaResult) -> AskResponse:
             for requirement in result.requirements
         ],
         citations=[_citation_response(citation) for citation in result.citations],
+        conflicts=[
+            ConflictResponse(
+                requirement_text=conflict.requirement_text,
+                conflict_type=conflict.conflict_type,
+                claim_a=ConflictClaimResponse(
+                    text=conflict.claim_a.text,
+                    document_id=conflict.claim_a.chunk.document_id,
+                    filename=conflict.claim_a.chunk.filename,
+                    chunk_id=conflict.claim_a.chunk.chunk_id,
+                    page_number=conflict.claim_a.chunk.page_number,
+                ),
+                claim_b=ConflictClaimResponse(
+                    text=conflict.claim_b.text,
+                    document_id=conflict.claim_b.chunk.document_id,
+                    filename=conflict.claim_b.chunk.filename,
+                    chunk_id=conflict.claim_b.chunk.chunk_id,
+                    page_number=conflict.claim_b.chunk.page_number,
+                ),
+            )
+            for conflict in result.conflicts
+        ],
+    )
+
+
+def to_query_response(record: QueryRecord) -> QueryRecordResponse:
+    return QueryRecordResponse(
+        id=record.id,
+        question=record.question,
+        action=record.action,
+        decision_source=record.decision_source,
+        coverage=record.coverage,
+        rounds=record.rounds,
+        requirement_count=len(record.requirements),
+        created_at=record.created_at,
+    )
+
+
+def to_query_list_response(records: list[QueryRecord]) -> QueryListResponse:
+    return QueryListResponse(
+        items=[to_query_response(record) for record in records],
+        total=len(records),
     )

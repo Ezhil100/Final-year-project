@@ -17,7 +17,7 @@ interface DocumentQaState {
 
 interface DocumentQaActions {
   upload: (file: File) => Promise<void>;
-  ask: (question: string) => Promise<void>;
+  ask: (question: string, documentId?: string) => Promise<void>;
 }
 
 function errorMessage(error: unknown): string {
@@ -68,11 +68,11 @@ export function useDocumentQa(): DocumentQaState & DocumentQaActions {
     [refreshDocuments],
   );
 
-  const ask = useCallback(async (question: string) => {
+  const ask = useCallback(async (question: string, documentId?: string) => {
     setIsAsking(true);
     setError(null);
     try {
-      setResult(await askDocumentQuestion(question));
+      setResult(await askDocumentQuestion(question, documentId));
     } catch (askError) {
       setError(errorMessage(askError));
     } finally {

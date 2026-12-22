@@ -17,6 +17,8 @@ Rules:
 evidence says about each topic being compared.
 - Evidence about a topic counts even when it is phrased differently from the \
 question — do not refuse if relevant information is present.
+- If evidence passages disagree with each other, mention both positions and \
+their sources instead of choosing one.
 - Only if the evidence contains no relevant information at all, reply exactly \
 "I don't know based on the provided documents."
 

@@ -13,8 +13,8 @@ export function DocumentQaContainer() {
       isUploading={isUploading}
       isAsking={isAsking}
       error={error}
-      onUpload={upload}
-      onAsk={ask}
+      onUpload={(file) => void upload(file)}
+      onAsk={(question, documentId) => void ask(question, documentId)}
     />
   );
 }

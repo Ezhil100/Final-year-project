@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AskQuestionData, AskQuestionErrors, AskQuestionResponses, CreateFolderData, CreateFolderErrors, CreateFolderResponses, DeleteDocumentData, DeleteDocumentErrors, DeleteDocumentResponses, DeleteFolderData, DeleteFolderErrors, DeleteFolderResponses, DownloadDocumentData, DownloadDocumentErrors, DownloadDocumentResponses, GetDocumentData, GetDocumentErrors, GetDocumentResponses, GetHealthData, GetHealthErrors, GetHealthResponses, ListDocumentsData, ListDocumentsErrors, ListDocumentsResponses, ListFoldersData, ListFoldersErrors, ListFoldersResponses, PreviewDocumentData, PreviewDocumentErrors, PreviewDocumentResponses, ReindexDocumentData, ReindexDocumentErrors, ReindexDocumentResponses, RenameFolderData, RenameFolderErrors, RenameFolderResponses, UpdateDocumentData, UpdateDocumentErrors, UpdateDocumentResponses, UploadDocumentData, UploadDocumentErrors, UploadDocumentResponses } from './types.gen';
+import type { AskQuestionData, AskQuestionErrors, AskQuestionResponses, CreateFolderData, CreateFolderErrors, CreateFolderResponses, DeleteDocumentData, DeleteDocumentErrors, DeleteDocumentResponses, DeleteFolderData, DeleteFolderErrors, DeleteFolderResponses, DownloadDocumentData, DownloadDocumentErrors, DownloadDocumentResponses, GetDocumentData, GetDocumentErrors, GetDocumentResponses, GetHealthData, GetHealthErrors, GetHealthResponses, ListDocumentsData, ListDocumentsErrors, ListDocumentsResponses, ListFoldersData, ListFoldersErrors, ListFoldersResponses, ListQueriesData, ListQueriesErrors, ListQueriesResponses, PreviewDocumentData, PreviewDocumentErrors, PreviewDocumentResponses, ReindexDocumentData, ReindexDocumentErrors, ReindexDocumentResponses, RenameFolderData, RenameFolderErrors, RenameFolderResponses, UpdateDocumentData, UpdateDocumentErrors, UpdateDocumentResponses, UploadDocumentData, UploadDocumentErrors, UploadDocumentResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -111,6 +111,11 @@ export const renameFolder = <ThrowOnError extends boolean = false>(options: Opti
         ...options.headers
     }
 });
+
+/**
+ * List Queries
+ */
+export const listQueries = <ThrowOnError extends boolean = false>(options?: Options<ListQueriesData, ThrowOnError>): RequestResult<ListQueriesResponses, ListQueriesErrors, ThrowOnError> => (options?.client ?? client).get<ListQueriesResponses, ListQueriesErrors, ThrowOnError>({ url: '/queries', ...options });
 
 /**
  * Ask Question

@@ -86,6 +86,21 @@ class RequirementResponse(BaseModel):
     citations: list[CitationResponse]
 
 
+class ConflictClaimResponse(BaseModel):
+    text: str
+    document_id: str
+    filename: str
+    chunk_id: str
+    page_number: int | None = None
+
+
+class ConflictResponse(BaseModel):
+    requirement_text: str
+    conflict_type: str
+    claim_a: ConflictClaimResponse
+    claim_b: ConflictClaimResponse
+
+
 class AskResponse(BaseModel):
     question: str
     abstained: bool
@@ -98,3 +113,20 @@ class AskResponse(BaseModel):
     requirements: list[RequirementResponse]
     missing_requirements: list[str]
     citations: list[CitationResponse]
+    conflicts: list[ConflictResponse]
+
+
+class QueryRecordResponse(BaseModel):
+    id: str
+    question: str
+    action: str
+    decision_source: str
+    coverage: float
+    rounds: int
+    requirement_count: int
+    created_at: datetime
+
+
+class QueryListResponse(BaseModel):
+    items: list[QueryRecordResponse]
+    total: int

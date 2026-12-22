@@ -66,6 +66,10 @@ export type AskResponse = {
      * Citations
      */
     citations: Array<CitationResponse>;
+    /**
+     * Conflicts
+     */
+    conflicts: Array<ConflictResponse>;
 };
 
 /**
@@ -106,6 +110,48 @@ export type CitationResponse = {
      * Excerpt
      */
     excerpt: string;
+};
+
+/**
+ * ConflictClaimResponse
+ */
+export type ConflictClaimResponse = {
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Chunk Id
+     */
+    chunk_id: string;
+    /**
+     * Page Number
+     */
+    page_number?: number | null;
+};
+
+/**
+ * ConflictResponse
+ */
+export type ConflictResponse = {
+    /**
+     * Requirement Text
+     */
+    requirement_text: string;
+    /**
+     * Conflict Type
+     */
+    conflict_type: string;
+    claim_a: ConflictClaimResponse;
+    claim_b: ConflictClaimResponse;
 };
 
 /**
@@ -308,6 +354,58 @@ export type HealthResponse = {
      * Service
      */
     service: string;
+};
+
+/**
+ * QueryListResponse
+ */
+export type QueryListResponse = {
+    /**
+     * Items
+     */
+    items: Array<QueryRecordResponse>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * QueryRecordResponse
+ */
+export type QueryRecordResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Decision Source
+     */
+    decision_source: string;
+    /**
+     * Coverage
+     */
+    coverage: number;
+    /**
+     * Rounds
+     */
+    rounds: number;
+    /**
+     * Requirement Count
+     */
+    requirement_count: number;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -794,6 +892,40 @@ export type RenameFolderResponses = {
 };
 
 export type RenameFolderResponse = RenameFolderResponses[keyof RenameFolderResponses];
+
+export type ListQueriesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/queries';
+};
+
+export type ListQueriesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Internal Server Error
+     */
+    500: ErrorResponse;
+};
+
+export type ListQueriesError = ListQueriesErrors[keyof ListQueriesErrors];
+
+export type ListQueriesResponses = {
+    /**
+     * Successful Response
+     */
+    200: QueryListResponse;
+};
+
+export type ListQueriesResponse = ListQueriesResponses[keyof ListQueriesResponses];
 
 export type AskQuestionData = {
     body: AskRequest;

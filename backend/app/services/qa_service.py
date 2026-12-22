@@ -14,9 +14,11 @@ import re
 import struct
 from dataclasses import dataclass
 
+from app.database.models.query import QueryRecord
 from app.errors.app_error import NotFoundError
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.qa_repository import (
+    ConflictOutcomeData,
     QaRepository,
     RequirementOutcomeData,
     RetrievalAttemptData,
@@ -58,6 +60,89 @@ class RequirementResult:
 
 
 @dataclass(frozen=True)
+class ClaimData:
+    text: str
+    chunk: ChunkData
+
+
+@dataclass(frozen=True)
+class ConflictData:
+    requirement_text: str
+    conflict_type: str
+    claim_a: ClaimData
+    claim_b: ClaimData
+
+
+_NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
+_NEGATION_RE = re.compile(r"\b(not|no|never|none|cannot|can't)\b")
+
+
+def _best_claim_sentence(requirement: str, chunk: ChunkData) -> str:
+    tokens = content_tokens(requirement)
+    best_text = ""
+    best_overlap = -1
+    for sentence in _SENTENCE_RE.split(" ".join(chunk.text.split())):
+        overlap = len(tokens & set(tokenize(sentence)))
+        if overlap > best_overlap:
+            best_overlap = overlap
+            best_text = sentence.strip()
+    return best_text
+
+
+def detect_conflicts(
+    requirements: list[str], evidence: list[list[ChunkData]]
+) -> list[ConflictData]:
+    """Surface opposing claims per requirement (§3.6 heuristic v1).
+
+    One best claim per evidence chunk; a pair conflicts when the claims share
+    topic tokens but disagree on numbers or negation. Conflicts are presented
+    with provenance, never auto-resolved.
+    """
+    conflicts: list[ConflictData] = []
+    for requirement, chunks in zip(requirements, evidence, strict=True):
+        claims: list[ClaimData] = []
+        seen_chunks: set[str] = set()
+        for chunk in chunks:
+            if chunk.chunk_id in seen_chunks:
+                continue
+            seen_chunks.add(chunk.chunk_id)
+            sentence = _best_claim_sentence(requirement, chunk)
+            if sentence:
+                claims.append(ClaimData(text=sentence, chunk=chunk))
+        for index, claim_a in enumerate(claims):
+            for claim_b in claims[index + 1 :]:
+                if len(conflicts) >= 5:
+                    return conflicts
+                conflict_type = _classify_conflict(claim_a.text, claim_b.text)
+                if conflict_type is not None:
+                    conflicts.append(
+                        ConflictData(
+                            requirement_text=requirement,
+                            conflict_type=conflict_type,
+                            claim_a=claim_a,
+                            claim_b=claim_b,
+                        )
+                    )
+    return conflicts
+
+
+def _classify_conflict(text_a: str, text_b: str) -> str | None:
+    tokens_a = {token for token in tokenize(text_a) if not token.isdigit()}
+    tokens_b = {token for token in tokenize(text_b) if not token.isdigit()}
+    if len(tokens_a & tokens_b) < 2:
+        return None
+    numbers_a = set(_NUMBER_RE.findall(text_a.lower()))
+    numbers_b = set(_NUMBER_RE.findall(text_b.lower()))
+    if numbers_a and numbers_b and numbers_a != numbers_b:
+        return "numeric"
+    neg_a = bool(_NEGATION_RE.search(text_a.lower()))
+    neg_b = bool(_NEGATION_RE.search(text_b.lower()))
+    if neg_a != neg_b:
+        return "negation"
+    return None
+
+
+@dataclass(frozen=True)
 class QaResult:
     question: str
     abstained: bool
@@ -70,6 +155,7 @@ class QaResult:
     requirements: list[RequirementResult]
     missing_requirements: list[str]
     citations: list[CitationData]
+    conflicts: list[ConflictData]
 
 
 @dataclass(frozen=True)
@@ -253,6 +339,7 @@ class QaService:
             )
             final_citations = []
 
+        conflicts = detect_conflicts(requirements, evidence)
         result = QaResult(
             question=question,
             abstained=action == "ABSTAIN",
@@ -265,6 +352,7 @@ class QaService:
             requirements=requirement_results,
             missing_requirements=missing,
             citations=final_citations,
+            conflicts=conflicts,
         )
         self._persist(
             result, document_id, confidence, requirements, covered_flags, scores, attempts
@@ -359,6 +447,20 @@ class QaService:
             excerpt=excerpt,
         )
 
+    @staticmethod
+    def _claim_dict(claim: ClaimData) -> dict[str, object]:
+        return {
+            "text": claim.text,
+            "document_id": claim.chunk.document_id,
+            "filename": claim.chunk.filename,
+            "chunk_id": claim.chunk.chunk_id,
+            "chunk_index": claim.chunk.chunk_index,
+            "page_number": claim.chunk.page_number,
+        }
+
+    def list_recent_queries(self, limit: int = 10) -> list[QueryRecord]:
+        return list(self._qa_repository.list_recent_queries(limit=limit))
+
     def _persist(
         self,
         result: QaResult,
@@ -392,6 +494,15 @@ class QaService:
                         chunk_ids=attempt.chunk_ids,
                     )
                     for attempt in attempts
+                ],
+                conflicts=[
+                    ConflictOutcomeData(
+                        requirement_text=conflict.requirement_text,
+                        conflict_type=conflict.conflict_type,
+                        claim_a=self._claim_dict(conflict.claim_a),
+                        claim_b=self._claim_dict(conflict.claim_b),
+                    )
+                    for conflict in result.conflicts
                 ],
             )
             self._qa_repository.commit()

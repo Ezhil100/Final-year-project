@@ -22,6 +22,7 @@ from app.dto.documents import (
     FolderListResponse,
     FolderResponse,
     FolderUpdateRequest,
+    QueryListResponse,
 )
 from app.services.document_service import DocumentService
 from app.services.folder_service import FolderService
@@ -33,6 +34,7 @@ from app.transformers.document_transformer import (
     to_folder_list_response,
     to_folder_response,
     to_preview_response,
+    to_query_list_response,
 )
 
 router = APIRouter(tags=["documents"])
@@ -210,6 +212,19 @@ def delete_folder(
 ) -> Response:
     service.delete_folder(folder_id)
     return Response(status_code=204)
+
+
+@router.get(
+    "/queries",
+    response_model=QueryListResponse,
+    operation_id="listQueries",
+    responses={500: {"model": ErrorResponse}},
+)
+def list_queries(
+    service: Annotated[QaService, Depends(get_qa_service)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+) -> QueryListResponse:
+    return to_query_list_response(service.list_recent_queries(limit=limit))
 
 
 @router.post(

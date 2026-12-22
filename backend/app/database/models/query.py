@@ -51,6 +51,9 @@ class QueryRecord(Base):
     assessments: Mapped[list[EvidenceAssessment]] = relationship(
         back_populates="query", cascade="all, delete-orphan"
     )
+    conflicts: Mapped[list[ConflictRecord]] = relationship(
+        back_populates="query", cascade="all, delete-orphan"
+    )
 
 
 class QueryRequirement(Base):
@@ -86,6 +89,27 @@ class RetrievalAttempt(Base):
     )
 
     query: Mapped[QueryRecord] = relationship(back_populates="attempts")
+
+
+class ConflictRecord(Base):
+    """Two opposing claims detected for one requirement (§3.6). Claims are
+    stored as JSON snapshots so they stay traceable if documents change."""
+
+    __tablename__ = "conflicts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_id)
+    query_id: Mapped[str] = mapped_column(
+        ForeignKey("queries.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    requirement_text: Mapped[str] = mapped_column(Text, nullable=False)
+    conflict_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    claim_a: Mapped[dict] = mapped_column(JSON, nullable=False)
+    claim_b: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_now
+    )
+
+    query: Mapped[QueryRecord] = relationship(back_populates="conflicts")
 
 
 class EvidenceAssessment(Base):

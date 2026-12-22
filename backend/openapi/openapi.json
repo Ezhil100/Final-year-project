@@ -698,6 +698,61 @@
         }
       }
     },
+    "/queries": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Queries",
+        "operationId": "listQueries",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryListResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ask": {
       "post": {
         "tags": [
@@ -843,6 +898,13 @@
             },
             "type": "array",
             "title": "Citations"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictResponse"
+            },
+            "type": "array",
+            "title": "Conflicts"
           }
         },
         "type": "object",
@@ -857,7 +919,8 @@
           "decision_source",
           "requirements",
           "missing_requirements",
-          "citations"
+          "citations",
+          "conflicts"
         ],
         "title": "AskResponse"
       },
@@ -919,6 +982,71 @@
           "excerpt"
         ],
         "title": "CitationResponse"
+      },
+      "ConflictClaimResponse": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "chunk_id": {
+            "type": "string",
+            "title": "Chunk Id"
+          },
+          "page_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "document_id",
+          "filename",
+          "chunk_id"
+        ],
+        "title": "ConflictClaimResponse"
+      },
+      "ConflictResponse": {
+        "properties": {
+          "requirement_text": {
+            "type": "string",
+            "title": "Requirement Text"
+          },
+          "conflict_type": {
+            "type": "string",
+            "title": "Conflict Type"
+          },
+          "claim_a": {
+            "$ref": "#/components/schemas/ConflictClaimResponse"
+          },
+          "claim_b": {
+            "$ref": "#/components/schemas/ConflictClaimResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requirement_text",
+          "conflict_type",
+          "claim_a",
+          "claim_b"
+        ],
+        "title": "ConflictResponse"
       },
       "DocumentListResponse": {
         "properties": {
@@ -1252,6 +1380,76 @@
           "service"
         ],
         "title": "HealthResponse"
+      },
+      "QueryListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QueryRecordResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "QueryListResponse"
+      },
+      "QueryRecordResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "decision_source": {
+            "type": "string",
+            "title": "Decision Source"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          },
+          "rounds": {
+            "type": "integer",
+            "title": "Rounds"
+          },
+          "requirement_count": {
+            "type": "integer",
+            "title": "Requirement Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "action",
+          "decision_source",
+          "coverage",
+          "rounds",
+          "requirement_count",
+          "created_at"
+        ],
+        "title": "QueryRecordResponse"
       },
       "RequirementResponse": {
         "properties": {

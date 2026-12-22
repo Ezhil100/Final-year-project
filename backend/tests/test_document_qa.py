@@ -357,6 +357,64 @@ def test_file_management_flow(client: TestClient):
     assert client.get(f"/documents/{doc_id}/download").status_code == 404
 
 
+def test_detect_conflicts_numeric_mismatch():
+    from app.services.qa_service import detect_conflicts
+
+    chunks_a = [_chunk("a", "The experiment resulted in a temperature of 100 degrees.")]
+    chunks_b = [_chunk("b", "The experiment resulted in a temperature of 80 degrees.")]
+    conflicts = detect_conflicts(["temperature of the experiment"], [chunks_a[0:1] + chunks_b[0:1]])
+    assert len(conflicts) == 1
+    assert conflicts[0].conflict_type == "numeric"
+    texts = {conflicts[0].claim_a.text, conflicts[0].claim_b.text}
+    assert any("100" in text for text in texts)
+    assert any("80" in text for text in texts)
+
+
+def test_detect_conflicts_none_when_agreeing():
+    from app.services.qa_service import detect_conflicts
+
+    chunks = [
+        _chunk("a", "The experiment resulted in a temperature of 100 degrees."),
+        _chunk("b", "The experiment resulted in a temperature of 100 degrees."),
+    ]
+    assert detect_conflicts(["temperature of the experiment"], [chunks]) == []
+
+
+def test_conflicting_documents_surface_conflict(client: TestClient):
+    doc_a = "The experiment resulted in a temperature of 100 degrees Celsius."
+    doc_b = "The experiment resulted in a temperature of 80 degrees Celsius."
+    assert (
+        client.post(
+            "/documents",
+            files={"file": ("exp-a.txt", doc_a.encode("utf-8"), "text/plain")},
+        ).status_code
+        == 201
+    )
+    assert (
+        client.post(
+            "/documents",
+            files={"file": ("exp-b.txt", doc_b.encode("utf-8"), "text/plain")},
+        ).status_code
+        == 201
+    )
+
+    response = client.post(
+        "/ask", json={"question": "What temperature did the experiment result in?"}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["conflicts"], body
+    conflict = body["conflicts"][0]
+    claim_texts = {conflict["claim_a"]["text"], conflict["claim_b"]["text"]}
+    assert any("100" in text for text in claim_texts)
+    assert any("80" in text for text in claim_texts)
+
+    queries = client.get("/queries", params={"limit": 5})
+    assert queries.status_code == 200
+    assert queries.json()["total"] >= 1
+    assert queries.json()["items"][0]["action"] in {"ANSWER", "ABSTAIN"}
+
+
 def test_openapi_declares_document_qa_paths():
     schema = create_app().openapi()
     assert schema["paths"]["/documents"]["post"]["operationId"] == "uploadDocument"
