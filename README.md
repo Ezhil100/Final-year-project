@@ -5,8 +5,16 @@ search PDF, DOCX, TXT) with multi-document RAG question answering that checks
 evidence coverage per query requirement before answering — answering with
 citations, retrieving more, or abstaining (Kev decision controller).
 
-> Status: **base setup only.** No feature code yet. No Git repository yet —
-> commit/push happens only after the remote repo is provided.
+> Status: **in progress on `feat/mvp-document-qa`.** Working: document
+> upload/extraction/chunking into PostgreSQL (Docker on port 5433) with
+> originals stored on disk, folders + auto-categories + search/preview/
+> download/delete/re-index, hybrid BM25+semantic (FAISS) retrieval, query
+> decomposition, per-requirement evidence coverage with a Kev/heuristic
+> ANSWER–RETRIEVE MORE–ABSTAIN controller, adaptive retrieval loop, LLM
+> (Ollama) or extractive answers with citations, full query traceability
+> logs, and a minimal web UI. Remaining: conflict detection, evaluation
+> dataset/metrics/ablations, the full UI panels (dashboard/evidence/
+> decision/research), and final documentation.
 
 ## Base setup contents
 

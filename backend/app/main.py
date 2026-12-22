@@ -1,10 +1,29 @@
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes.documents import router as documents_router
 from app.api.routes.health import router as health_router
 from app.config import get_settings
+from app.database.session import init_db
 from app.middlewares.correlation_id import CorrelationIdMiddleware
 from app.middlewares.error_handler import register_error_handlers
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    try:
+        init_db()
+    except Exception:
+        # Health must keep working without a database (base-setup contract);
+        # document endpoints will surface DatabaseError until Postgres is up.
+        logger.warning("Database init failed; starting without tables", exc_info=True)
+    yield
 
 
 def create_app() -> FastAPI:
@@ -18,6 +37,7 @@ def create_app() -> FastAPI:
             "Pydantic models in app/ — export it with scripts/export_openapi.py "
             "before regenerating the frontend SDK."
         ),
+        lifespan=lifespan,
     )
     app.add_middleware(
         CORSMiddleware,
@@ -29,6 +49,7 @@ def create_app() -> FastAPI:
     app.add_middleware(CorrelationIdMiddleware)
     register_error_handlers(app)
     app.include_router(health_router)
+    app.include_router(documents_router)
     return app
 
 

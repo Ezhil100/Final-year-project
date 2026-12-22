@@ -1,2 +1,1 @@
-// File management feature entry point — containers/components/hooks/services added per feature.
-export {};
+export { DocumentQaContainer } from "@/features/files/containers/DocumentQaContainer";

@@ -32,6 +32,11 @@ class NotFoundError(AppError):
         super().__init__(code="NOT_FOUND", message=message, status_code=404)
 
 
+class DatabaseError(AppError):
+    def __init__(self, message: str = "Database operation failed") -> None:
+        super().__init__(code="DATABASE_ERROR", message=message, status_code=500)
+
+
 class UnauthorizedError(AppError):
     def __init__(self, message: str = "Authentication required") -> None:
         super().__init__(code="UNAUTHORIZED", message=message, status_code=401)

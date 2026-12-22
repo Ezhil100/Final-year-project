@@ -22,6 +22,17 @@ def get_engine() -> Engine:
     return _engine
 
 
+def init_db() -> None:
+    """Create tables if missing (dev/MVP bootstrap; Alembic owns schema later).
+
+    Called from the app lifespan, never at import time, so importing this
+    module stays side-effect free and unit tests need no database.
+    """
+    from app.database.models import Base  # noqa: F401  (registers all models)
+
+    Base.metadata.create_all(get_engine())
+
+
 def get_db() -> Generator[Session, None, None]:
     get_engine()
     assert _session_factory is not None  # set by get_engine()

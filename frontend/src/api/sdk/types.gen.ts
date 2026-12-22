@@ -5,6 +5,206 @@ export type ClientOptions = {
 };
 
 /**
+ * AskRequest
+ */
+export type AskRequest = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Document Id
+     */
+    document_id?: string | null;
+};
+
+/**
+ * AskResponse
+ */
+export type AskResponse = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Abstained
+     */
+    abstained: boolean;
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Answer
+     */
+    answer: string;
+    /**
+     * Evidence Score
+     */
+    evidence_score: number;
+    /**
+     * Coverage
+     */
+    coverage: number;
+    /**
+     * Rounds
+     */
+    rounds: number;
+    /**
+     * Decision Source
+     */
+    decision_source: string;
+    /**
+     * Requirements
+     */
+    requirements: Array<RequirementResponse>;
+    /**
+     * Missing Requirements
+     */
+    missing_requirements: Array<string>;
+    /**
+     * Citations
+     */
+    citations: Array<CitationResponse>;
+};
+
+/**
+ * Body_uploadDocument
+ */
+export type BodyUploadDocument = {
+    /**
+     * File
+     */
+    file: Blob | File;
+};
+
+/**
+ * CitationResponse
+ */
+export type CitationResponse = {
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Chunk Id
+     */
+    chunk_id: string;
+    /**
+     * Chunk Index
+     */
+    chunk_index: number;
+    /**
+     * Page Number
+     */
+    page_number?: number | null;
+    /**
+     * Excerpt
+     */
+    excerpt: string;
+};
+
+/**
+ * DocumentListResponse
+ */
+export type DocumentListResponse = {
+    /**
+     * Items
+     */
+    items: Array<DocumentResponse>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * DocumentPreviewResponse
+ */
+export type DocumentPreviewResponse = {
+    /**
+     * Document Id
+     */
+    document_id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Page Number
+     */
+    page_number?: number | null;
+    /**
+     * Total Pages
+     */
+    total_pages?: number | null;
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * DocumentResponse
+ */
+export type DocumentResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Filename
+     */
+    filename: string;
+    /**
+     * Content Type
+     */
+    content_type?: string | null;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+    /**
+     * Chunk Count
+     */
+    chunk_count: number;
+    /**
+     * Page Count
+     */
+    page_count?: number | null;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Folder Id
+     */
+    folder_id?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * DocumentUpdateRequest
+ */
+export type DocumentUpdateRequest = {
+    /**
+     * Folder Id
+     */
+    folder_id?: string | null;
+    /**
+     * Category
+     */
+    category?: string | null;
+};
+
+/**
  * ErrorResponse
  */
 export type ErrorResponse = {
@@ -23,6 +223,80 @@ export type ErrorResponse = {
 };
 
 /**
+ * FolderCreateRequest
+ */
+export type FolderCreateRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+};
+
+/**
+ * FolderListResponse
+ */
+export type FolderListResponse = {
+    /**
+     * Items
+     */
+    items: Array<FolderResponse>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * FolderResponse
+ */
+export type FolderResponse = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Document Count
+     */
+    document_count: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * FolderUpdateRequest
+ */
+export type FolderUpdateRequest = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * HTTPValidationError
+ */
+export type HttpValidationError = {
+    /**
+     * Detail
+     */
+    detail?: Array<ValidationError>;
+};
+
+/**
  * HealthResponse
  */
 export type HealthResponse = {
@@ -34,6 +308,56 @@ export type HealthResponse = {
      * Service
      */
     service: string;
+};
+
+/**
+ * RequirementResponse
+ */
+export type RequirementResponse = {
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Covered
+     */
+    covered: boolean;
+    /**
+     * Evidence Score
+     */
+    evidence_score: number;
+    /**
+     * Citations
+     */
+    citations: Array<CitationResponse>;
+};
+
+/**
+ * ValidationError
+ */
+export type ValidationError = {
+    /**
+     * Location
+     */
+    loc: Array<string | number>;
+    /**
+     * Message
+     */
+    msg: string;
+    /**
+     * Error Type
+     */
+    type: string;
+    /**
+     * Input
+     */
+    input?: unknown;
+    /**
+     * Context
+     */
+    ctx?: {
+        [key: string]: unknown;
+    };
 };
 
 export type GetHealthData = {
@@ -60,3 +384,446 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type ListDocumentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         *
+         * Filename search text
+         */
+        q?: string | null;
+        /**
+         * Category
+         *
+         * Exact category filter
+         */
+        category?: string | null;
+        /**
+         * Folder Id
+         *
+         * Folder filter
+         */
+        folder_id?: string | null;
+    };
+    url: '/documents';
+};
+
+export type ListDocumentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Internal Server Error
+     */
+    500: ErrorResponse;
+};
+
+export type ListDocumentsError = ListDocumentsErrors[keyof ListDocumentsErrors];
+
+export type ListDocumentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DocumentListResponse;
+};
+
+export type ListDocumentsResponse = ListDocumentsResponses[keyof ListDocumentsResponses];
+
+export type UploadDocumentData = {
+    body: BodyUploadDocument;
+    path?: never;
+    query?: never;
+    url: '/documents';
+};
+
+export type UploadDocumentErrors = {
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ErrorResponse;
+};
+
+export type UploadDocumentError = UploadDocumentErrors[keyof UploadDocumentErrors];
+
+export type UploadDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    201: DocumentResponse;
+};
+
+export type UploadDocumentResponse = UploadDocumentResponses[keyof UploadDocumentResponses];
+
+export type DeleteDocumentData = {
+    body?: never;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/documents/{document_id}';
+};
+
+export type DeleteDocumentErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteDocumentError = DeleteDocumentErrors[keyof DeleteDocumentErrors];
+
+export type DeleteDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteDocumentResponse = DeleteDocumentResponses[keyof DeleteDocumentResponses];
+
+export type GetDocumentData = {
+    body?: never;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/documents/{document_id}';
+};
+
+export type GetDocumentErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * Internal Server Error
+     */
+    500: ErrorResponse;
+};
+
+export type GetDocumentError = GetDocumentErrors[keyof GetDocumentErrors];
+
+export type GetDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DocumentResponse;
+};
+
+export type GetDocumentResponse = GetDocumentResponses[keyof GetDocumentResponses];
+
+export type UpdateDocumentData = {
+    body: DocumentUpdateRequest;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/documents/{document_id}';
+};
+
+export type UpdateDocumentErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type UpdateDocumentError = UpdateDocumentErrors[keyof UpdateDocumentErrors];
+
+export type UpdateDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DocumentResponse;
+};
+
+export type UpdateDocumentResponse = UpdateDocumentResponses[keyof UpdateDocumentResponses];
+
+export type PreviewDocumentData = {
+    body?: never;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+    };
+    url: '/documents/{document_id}/preview';
+};
+
+export type PreviewDocumentErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type PreviewDocumentError = PreviewDocumentErrors[keyof PreviewDocumentErrors];
+
+export type PreviewDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DocumentPreviewResponse;
+};
+
+export type PreviewDocumentResponse = PreviewDocumentResponses[keyof PreviewDocumentResponses];
+
+export type DownloadDocumentData = {
+    body?: never;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/documents/{document_id}/download';
+};
+
+export type DownloadDocumentErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DownloadDocumentError = DownloadDocumentErrors[keyof DownloadDocumentErrors];
+
+export type DownloadDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ReindexDocumentData = {
+    body?: never;
+    path: {
+        /**
+         * Document Id
+         */
+        document_id: string;
+    };
+    query?: never;
+    url: '/documents/{document_id}/reindex';
+};
+
+export type ReindexDocumentErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type ReindexDocumentError = ReindexDocumentErrors[keyof ReindexDocumentErrors];
+
+export type ReindexDocumentResponses = {
+    /**
+     * Successful Response
+     */
+    200: DocumentResponse;
+};
+
+export type ReindexDocumentResponse = ReindexDocumentResponses[keyof ReindexDocumentResponses];
+
+export type ListFoldersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/folders';
+};
+
+export type ListFoldersErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: ErrorResponse;
+};
+
+export type ListFoldersError = ListFoldersErrors[keyof ListFoldersErrors];
+
+export type ListFoldersResponses = {
+    /**
+     * Successful Response
+     */
+    200: FolderListResponse;
+};
+
+export type ListFoldersResponse = ListFoldersResponses[keyof ListFoldersResponses];
+
+export type CreateFolderData = {
+    body: FolderCreateRequest;
+    path?: never;
+    query?: never;
+    url: '/folders';
+};
+
+export type CreateFolderErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type CreateFolderError = CreateFolderErrors[keyof CreateFolderErrors];
+
+export type CreateFolderResponses = {
+    /**
+     * Successful Response
+     */
+    201: FolderResponse;
+};
+
+export type CreateFolderResponse = CreateFolderResponses[keyof CreateFolderResponses];
+
+export type DeleteFolderData = {
+    body?: never;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string;
+    };
+    query?: never;
+    url: '/folders/{folder_id}';
+};
+
+export type DeleteFolderErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteFolderError = DeleteFolderErrors[keyof DeleteFolderErrors];
+
+export type DeleteFolderResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteFolderResponse = DeleteFolderResponses[keyof DeleteFolderResponses];
+
+export type RenameFolderData = {
+    body: FolderUpdateRequest;
+    path: {
+        /**
+         * Folder Id
+         */
+        folder_id: string;
+    };
+    query?: never;
+    url: '/folders/{folder_id}';
+};
+
+export type RenameFolderErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+};
+
+export type RenameFolderError = RenameFolderErrors[keyof RenameFolderErrors];
+
+export type RenameFolderResponses = {
+    /**
+     * Successful Response
+     */
+    200: FolderResponse;
+};
+
+export type RenameFolderResponse = RenameFolderResponses[keyof RenameFolderResponses];
+
+export type AskQuestionData = {
+    body: AskRequest;
+    path?: never;
+    query?: never;
+    url: '/ask';
+};
+
+export type AskQuestionErrors = {
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ErrorResponse;
+};
+
+export type AskQuestionError = AskQuestionErrors[keyof AskQuestionErrors];
+
+export type AskQuestionResponses = {
+    /**
+     * Successful Response
+     */
+    200: AskResponse;
+};
+
+export type AskQuestionResponse = AskQuestionResponses[keyof AskQuestionResponses];
